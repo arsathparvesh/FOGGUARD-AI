@@ -1,13 +1,11 @@
 
 const BASE_URL = "https://api.open-meteo.com/v1/forecast";
-const GEOCODING_URL = "https://geocoding-api.open-meteo.com/v1/search";
+const GEOCODING_URL =
+  "https://geocoding-api.open-meteo.com/v1/search";
 
-// Convert visibility from metres to kilometres
-const metresToKm = (value) => {
-  return Number.isFinite(value) ? value / 1000 : null;
-};
+const metresToKm = (value) =>
+  Number.isFinite(value) ? value / 1000 : null;
 
-// Convert weather codes into readable conditions
 function getWeatherDescription(code) {
   const conditions = {
     0: "Clear Sky",
@@ -33,10 +31,27 @@ function getWeatherDescription(code) {
     99: "Thunderstorm with Heavy Hail"
   };
 
-  return conditions[code] || "Unknown Conditions";
+  return conditions[code] ?? "Unknown Conditions";
 }
 
-// Search city and get coordinates
+async function fetchJSON(url) {
+  const response = await fetch(url, {
+    signal: AbortSignal.timeout(15000)
+  });
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    console.error("Open-Meteo API error:", data);
+
+    throw new Error(
+      data.reason || "Weather service is temporarily unavailable."
+    );
+  }
+
+  return data;
+}
+
 async function getCityCoordinates(city) {
   if (!city || typeof city !== "string" || !city.trim()) {
     throw new Error("City name is required.");
@@ -50,15 +65,9 @@ async function getCityCoordinates(city) {
     language: "en",
     format: "json",
     countryCode: "IN"
-  });
+  }).toString();
 
-  const response = await fetch(url);
-
-  if (!response.ok) {
-    throw new Error("Unable to find the requested city.");
-  }
-
-  const data = await response.json();
+  const data = await fetchJSON(url);
 
   if (!data.results || data.results.length === 0) {
     throw new Error("City not found. Please enter a valid city name.");
@@ -77,20 +86,19 @@ async function getCityCoordinates(city) {
   };
 }
 
-// Validate and resolve location
-async function resolveLocation(cityOrCoordinates) {
-  if (typeof cityOrCoordinates === "string") {
-    return getCityCoordinates(cityOrCoordinates);
+async function resolveLocation(input) {
+  if (typeof input === "string") {
+    return getCityCoordinates(input);
   }
 
   if (
-    cityOrCoordinates &&
-    typeof cityOrCoordinates === "object" &&
-    Number.isFinite(Number(cityOrCoordinates.latitude)) &&
-    Number.isFinite(Number(cityOrCoordinates.longitude))
+    input &&
+    typeof input === "object" &&
+    Number.isFinite(Number(input.latitude)) &&
+    Number.isFinite(Number(input.longitude))
   ) {
-    const latitude = Number(cityOrCoordinates.latitude);
-    const longitude = Number(cityOrCoordinates.longitude);
+    const latitude = Number(input.latitude);
+    const longitude = Number(input.longitude);
 
     if (
       latitude < -90 ||
@@ -102,16 +110,15 @@ async function resolveLocation(cityOrCoordinates) {
     }
 
     return {
-      ...cityOrCoordinates,
+      ...input,
       latitude,
       longitude
     };
   }
 
-  throw new Error("Please provide a valid city or location coordinates.");
+  throw new Error("Please provide a valid city or coordinates.");
 }
 
-// Fetch current weather and hourly forecast
 async function getCurrentWeather(cityOrCoordinates) {
   const location = await resolveLocation(cityOrCoordinates);
 
@@ -133,8 +140,7 @@ async function getCurrentWeather(cityOrCoordinates) {
       "pressure_msl",
       "wind_speed_10m",
       "wind_direction_10m",
-      "wind_gusts_10m",
-      "visibility"
+      "wind_gusts_10m"
     ].join(","),
 
     hourly: [
@@ -150,21 +156,23 @@ async function getCurrentWeather(cityOrCoordinates) {
 
     forecast_days: "2",
     timezone: "auto"
-  });
+  }).toString();
 
-  const response = await fetch(url);
-
-  if (!response.ok) {
-    throw new Error("Weather service is temporarily unavailable.");
-  }
-
-  const data = await response.json();
+  const data = await fetchJSON(url);
 
   if (!data.current || !data.hourly) {
     throw new Error("Weather information is unavailable.");
   }
 
   const weather = data.current;
+
+  // Find hourly visibility corresponding to current time.
+  const hourlyIndex = data.hourly.time.indexOf(weather.time);
+
+  const visibility =
+    hourlyIndex >= 0
+      ? metresToKm(data.hourly.visibility?.[hourlyIndex])
+      : null;
 
   return {
     location,
@@ -174,7 +182,7 @@ async function getCurrentWeather(cityOrCoordinates) {
       humidity: weather.relative_humidity_2m,
       dewPoint: weather.dew_point_2m,
       feelsLike: weather.apparent_temperature,
-      visibility: metresToKm(weather.visibility),
+      visibility,
       windSpeed: weather.wind_speed_10m,
       windDirection: weather.wind_direction_10m,
       windGusts: weather.wind_gusts_10m,
