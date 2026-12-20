@@ -2,12 +2,18 @@
 const BASE_URL = "https://api.open-meteo.com/v1/forecast";
 const GEOCODING_URL = "https://geocoding-api.open-meteo.com/v1/search";
 
-// Convert metres to kilometres
+// Cache settings
+const CACHE_TTL = 30 * 60 * 1000; // 30 minutes
+const STALE_CACHE_TTL = 24 * 60 * 60 * 1000; // 24 hours
+
+const weatherCache = new Map();
+const pendingRequests = new Map();
+const geocodingCache = new Map();
+
 const metresToKm = (value) => {
   return Number.isFinite(value) ? value / 1000 : null;
 };
 
-// Weather code descriptions
 function getWeatherDescription(code) {
   const conditions = {
     0: "Clear Sky",
@@ -36,7 +42,6 @@ function getWeatherDescription(code) {
   return conditions[code] || "Unknown Conditions";
 }
 
-// Fetch with timeout
 async function fetchWithTimeout(url, timeout = 15000) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeout);
@@ -59,10 +64,16 @@ async function fetchWithTimeout(url, timeout = 15000) {
   }
 }
 
-// Get city coordinates
+// Get city coordinates with caching
 async function getCityCoordinates(city) {
   if (!city || typeof city !== "string" || !city.trim()) {
     throw new Error("City name is required.");
+  }
+
+  const cityName = city.trim().toLowerCase();
+
+  if (geocodingCache.has(cityName)) {
+    return geocodingCache.get(cityName);
   }
 
   const url = new URL(GEOCODING_URL);
@@ -89,7 +100,7 @@ async function getCityCoordinates(city) {
 
   const place = data.results[0];
 
-  return {
+  const location = {
     id: place.id,
     name: place.name,
     admin1: place.admin1 || "",
@@ -98,9 +109,12 @@ async function getCityCoordinates(city) {
     longitude: place.longitude,
     timezone: place.timezone
   };
+
+  geocodingCache.set(cityName, location);
+
+  return location;
 }
 
-// Validate and resolve location
 async function resolveLocation(cityOrCoordinates) {
   if (typeof cityOrCoordinates === "string") {
     return getCityCoordinates(cityOrCoordinates);
@@ -137,7 +151,6 @@ async function resolveLocation(cityOrCoordinates) {
   throw new Error("Please provide a valid city or location coordinates.");
 }
 
-// Get current hourly values
 function getCurrentHourlyValue(hourly, key, currentTime) {
   if (
     !hourly ||
@@ -156,10 +169,72 @@ function getCurrentHourlyValue(hourly, key, currentTime) {
   return hourly[key][index] ?? null;
 }
 
-// Fetch current weather
-async function getCurrentWeather(cityOrCoordinates) {
-  const location = await resolveLocation(cityOrCoordinates);
+function buildWeatherResponse(data, location) {
+  if (!data.current || !data.hourly) {
+    throw new Error("Weather information is unavailable.");
+  }
 
+  const weather = data.current;
+
+  const dewPoint = getCurrentHourlyValue(
+    data.hourly,
+    "dew_point_2m",
+    weather.time
+  );
+
+  const visibility = getCurrentHourlyValue(
+    data.hourly,
+    "visibility",
+    weather.time
+  );
+
+  return {
+    location: {
+      ...location,
+      timezone: data.timezone || location.timezone
+    },
+
+    current: {
+      temperature: weather.temperature_2m,
+      humidity: weather.relative_humidity_2m,
+      dewPoint,
+      feelsLike: weather.apparent_temperature,
+
+      visibility: metresToKm(visibility),
+
+      windSpeed: weather.wind_speed_10m,
+      windDirection: weather.wind_direction_10m,
+      windGusts: weather.wind_gusts_10m,
+
+      precipitation: weather.precipitation,
+      cloudCover: weather.cloud_cover,
+      pressure: weather.pressure_msl,
+
+      weatherCode: weather.weather_code,
+      condition: getWeatherDescription(weather.weather_code),
+
+      isDay: weather.is_day === 1,
+      time: weather.time
+    },
+
+    hourly: {
+      ...data.hourly,
+      visibility: Array.isArray(data.hourly.visibility)
+        ? data.hourly.visibility.map(metresToKm)
+        : []
+    },
+
+    units: {
+      ...data.current_units,
+      visibility: "km"
+    },
+
+    source: "Open-Meteo",
+    fetchedAt: new Date().toISOString()
+  };
+}
+
+async function fetchWeather(location) {
   const url = new URL(BASE_URL);
 
   const params = {
@@ -202,75 +277,85 @@ async function getCurrentWeather(cityOrCoordinates) {
   if (!response.ok) {
     const errorText = await response.text().catch(() => "");
 
-    console.error("Open-Meteo API Error:", response.status, errorText);
+    console.error(
+      "Open-Meteo API Error:",
+      response.status,
+      errorText
+    );
 
-    throw new Error("Weather service is temporarily unavailable.");
+    throw new Error(
+      response.status === 429
+        ? "Open-Meteo daily API request limit exceeded."
+        : "Weather service is temporarily unavailable."
+    );
   }
 
   const data = await response.json();
 
-  if (!data.current || !data.hourly) {
-    throw new Error("Weather information is unavailable.");
+  return buildWeatherResponse(data, location);
+}
+
+async function getCurrentWeather(cityOrCoordinates) {
+  const location = await resolveLocation(cityOrCoordinates);
+
+  const cacheKey = [
+    Number(location.latitude).toFixed(3),
+    Number(location.longitude).toFixed(3)
+  ].join(",");
+
+  const cached = weatherCache.get(cacheKey);
+  const now = Date.now();
+
+  // Return fresh cached weather
+  if (cached && now - cached.timestamp < CACHE_TTL) {
+    console.log("Weather cache hit:", cacheKey);
+    return cached.data;
   }
 
-  const weather = data.current;
+  // Prevent multiple simultaneous API requests for same location
+  if (pendingRequests.has(cacheKey)) {
+    return pendingRequests.get(cacheKey);
+  }
 
-  const dewPoint = getCurrentHourlyValue(
-    data.hourly,
-    "dew_point_2m",
-    weather.time
-  );
+  const request = (async () => {
+    try {
+      const weatherData = await fetchWeather(location);
 
-  const visibility = getCurrentHourlyValue(
-    data.hourly,
-    "visibility",
-    weather.time
-  );
+      weatherCache.set(cacheKey, {
+        data: weatherData,
+        timestamp: Date.now()
+      });
 
-  return {
-    location: {
-      ...location,
-      timezone: data.timezone || location.timezone
-    },
+      console.log("Weather updated from Open-Meteo:", cacheKey);
 
-    current: {
-      temperature: weather.temperature_2m,
-      humidity: weather.relative_humidity_2m,
-      dewPoint: dewPoint,
-      feelsLike: weather.apparent_temperature,
+      return weatherData;
+    } catch (error) {
+      console.error("Weather fetch failed:", error.message);
 
-      visibility: metresToKm(visibility),
+      // Use previous data if API limit or connection error occurs
+      if (
+        cached &&
+        now - cached.timestamp < STALE_CACHE_TTL
+      ) {
+        console.warn("Using cached weather as fallback:", cacheKey);
 
-      windSpeed: weather.wind_speed_10m,
-      windDirection: weather.wind_direction_10m,
-      windGusts: weather.wind_gusts_10m,
+        return {
+          ...cached.data,
+          cacheFallback: true
+        };
+      }
 
-      precipitation: weather.precipitation,
-      cloudCover: weather.cloud_cover,
-      pressure: weather.pressure_msl,
+      throw new Error(
+        "Weather service is temporarily unavailable. Please try again later."
+      );
+    } finally {
+      pendingRequests.delete(cacheKey);
+    }
+  })();
 
-      weatherCode: weather.weather_code,
-      condition: getWeatherDescription(weather.weather_code),
+  pendingRequests.set(cacheKey, request);
 
-      isDay: weather.is_day === 1,
-      time: weather.time
-    },
-
-    hourly: {
-      ...data.hourly,
-      visibility: Array.isArray(data.hourly.visibility)
-        ? data.hourly.visibility.map(metresToKm)
-        : []
-    },
-
-    units: {
-      ...data.current_units,
-      visibility: "km"
-    },
-
-    source: "Open-Meteo",
-    fetchedAt: new Date().toISOString()
-  };
+  return request;
 }
 
 module.exports = {
