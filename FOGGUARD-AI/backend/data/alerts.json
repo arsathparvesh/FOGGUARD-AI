@@ -1,0 +1,22 @@
+[
+  {
+    "id": "ALERT-1797711576262-961",
+    "title": "High Fog Warning",
+    "message": "High fog risk detected near Coimbatore.",
+    "location": "Coimbatore",
+    "severity": "high",
+    "riskScore": 85,
+    "isRead": true,
+    "createdAt": "2026-12-19T20:19:36.262Z"
+  },
+  {
+    "id": "ALERT-1797676671312-438",
+    "title": "Critical Fog Alert",
+    "message": "Extremely dangerous visibility conditions reported near Coimbatore.",
+    "location": "Coimbatore",
+    "severity": "critical",
+    "riskScore": 85,
+    "isRead": true,
+    "createdAt": "2026-12-19T10:37:51.312Z"
+  }
+]

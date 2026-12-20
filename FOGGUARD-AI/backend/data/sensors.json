@@ -1,0 +1,13 @@
+[
+  {
+    "id": "SENSOR-1797676903419-118",
+    "name": "Coimbatore Visibility Sensor",
+    "type": "visibility",
+    "location": "Coimbatore",
+    "unit": "km",
+    "status": "active",
+    "latestValue": 25,
+    "lastUpdated": "2026-12-19T20:37:45.357Z",
+    "createdAt": "2026-12-19T10:41:43.419Z"
+  }
+]

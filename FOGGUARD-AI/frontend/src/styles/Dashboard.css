@@ -1,0 +1,490 @@
+
+/* =====================================
+   FOGGUARD AI - DASHBOARD MAIN
+===================================== */
+
+.dashboard-page {
+  width: 100%;
+  min-height: 100vh;
+  padding: 30px;
+  background: #f5f7fc;
+  color: #1e293b;
+  font-family: Arial, sans-serif;
+  box-sizing: border-box;
+}
+
+.dashboard-page * {
+  box-sizing: border-box;
+}
+
+/* =====================================
+   HEADER
+===================================== */
+
+.dashboard-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 25px;
+}
+
+.dashboard-header p,
+.dashboard-banner p {
+  color: #4f46e5;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+}
+
+.dashboard-header h1 {
+  margin: 8px 0;
+  font-size: 28px;
+  color: #172554;
+}
+
+.dashboard-header span {
+  color: #64748b;
+  font-size: 14px;
+}
+
+.dashboard-location {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #475569;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.04);
+}
+
+/* =====================================
+   MAIN BANNER
+===================================== */
+
+.dashboard-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 32px;
+  margin-bottom: 30px;
+  border-radius: 18px;
+  background: linear-gradient(120deg, #eef2ff, #e0e7ff);
+  color: #312e81;
+}
+
+.dashboard-banner h2 {
+  margin: 12px 0;
+  font-size: 30px;
+}
+
+.dashboard-banner span {
+  color: #64748b;
+  font-size: 14px;
+}
+
+.dashboard-banner > svg {
+  flex-shrink: 0;
+  color: #6366f1;
+}
+
+/* =====================================
+   LOCATION SEARCH
+===================================== */
+
+.dashboard-search {
+  width: 100%;
+  margin: 28px 0;
+  padding: 24px;
+  background: #ffffff;
+  border: 1px solid #e8eaf0;
+  border-radius: 16px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+}
+
+.dashboard-search h2 {
+  margin: 0 0 18px;
+  color: #1e293b;
+  font-size: 21px;
+}
+
+.dashboard-search form {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+}
+
+.dashboard-search input {
+  flex: 1;
+  min-width: 0;
+  height: 48px;
+  padding: 0 16px;
+  border: 1px solid #d5dbe5;
+  border-radius: 10px;
+  outline: none;
+  background: #f8fafc;
+  color: #1e293b;
+  font-size: 15px;
+}
+
+.dashboard-search input:focus {
+  border-color: #4f46e5;
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+}
+
+.dashboard-search form button {
+  height: 48px;
+  padding: 0 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  border: none;
+  border-radius: 10px;
+  background: #4f46e5;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.dashboard-search form button:hover {
+  background: #4338ca;
+}
+
+.dashboard-search form button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* LOCATION RESULTS */
+
+.dashboard-location-results {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.dashboard-location-results h3 {
+  color: #334155;
+}
+
+.dashboard-location-results button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid #e2e8f0;
+  border-radius: 9px;
+  background: #f8fafc;
+  color: #334155;
+  cursor: pointer;
+  text-align: left;
+  transition: 0.2s ease;
+}
+
+.dashboard-location-results button:hover {
+  background: #eef2ff;
+  border-color: #c7d2fe;
+}
+
+.dashboard-location-results button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* =====================================
+   SECTION HEADING
+===================================== */
+
+.section-heading {
+  margin: 28px 0 18px;
+  color: #172554;
+  font-size: 21px;
+  font-weight: 700;
+}
+
+/* =====================================
+   WEATHER CARDS
+===================================== */
+
+.dashboard-cards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.dashboard-card {
+  padding: 22px;
+  background: #ffffff;
+  border: 1px solid #edf0f5;
+  border-radius: 15px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.dashboard-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.07);
+}
+
+.dashboard-card svg {
+  color: #4f46e5;
+}
+
+.dashboard-card p {
+  margin: 14px 0 8px;
+  color: #64748b;
+  font-size: 14px;
+}
+
+.dashboard-card h3 {
+  margin: 0;
+  color: #172554;
+  font-size: 18px;
+  overflow-wrap: anywhere;
+}
+
+/* =====================================
+   SAFETY STATUS CARD - DEFAULT
+===================================== */
+
+.dashboard-safety-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 18px;
+  padding: 24px;
+  border: 1px solid #e0e7ff;
+  border-radius: 15px;
+  background: #ffffff;
+  transition: background 0.3s ease, border-color 0.3s ease;
+}
+
+.dashboard-safety-card svg {
+  flex-shrink: 0;
+  color: #4f46e5;
+}
+
+.dashboard-safety-card h3 {
+  margin: 0 0 9px;
+  color: #172554;
+  font-size: 20px;
+}
+
+.dashboard-safety-card p {
+  margin: 0 0 8px;
+  color: #64748b;
+  line-height: 1.6;
+}
+
+/* =====================================
+   LOW RISK - GREEN
+===================================== */
+
+.dashboard-safety-card.low-risk {
+  background: #f0fdf4;
+  border-color: #bbf7d0;
+}
+
+.dashboard-safety-card.low-risk svg {
+  color: #16a34a;
+}
+
+.dashboard-safety-card.low-risk h3 {
+  color: #15803d;
+}
+
+.low-risk .risk-progress-bar {
+  background: #16a34a;
+}
+
+/* =====================================
+   MODERATE RISK - ORANGE
+===================================== */
+
+.dashboard-safety-card.moderate-risk {
+  background: #fff7ed;
+  border-color: #fed7aa;
+}
+
+.dashboard-safety-card.moderate-risk svg {
+  color: #ea580c;
+}
+
+.dashboard-safety-card.moderate-risk h3 {
+  color: #c2410c;
+}
+
+.moderate-risk .risk-progress-bar {
+  background: #f97316;
+}
+
+/* =====================================
+   HIGH RISK - RED
+===================================== */
+
+.dashboard-safety-card.high-risk {
+  background: #fef2f2;
+  border-color: #fecaca;
+}
+
+.dashboard-safety-card.high-risk svg {
+  color: #dc2626;
+}
+
+.dashboard-safety-card.high-risk h3 {
+  color: #b91c1c;
+}
+
+.high-risk .risk-progress-bar {
+  background: #dc2626;
+}
+
+/* =====================================
+   RISK SCORE LABEL
+===================================== */
+
+.risk-score-label {
+  font-size: 13px;
+  font-weight: 700;
+  color: #334155 !important;
+}
+
+/* =====================================
+   RISK PROGRESS BAR
+===================================== */
+
+.risk-progress-container {
+  width: 100%;
+  max-width: 450px;
+  height: 10px;
+  margin: 14px 0;
+  overflow: hidden;
+  border-radius: 20px;
+  background: #e2e8f0;
+}
+
+.risk-progress-bar {
+  height: 100%;
+  border-radius: 20px;
+  transition: width 0.5s ease;
+}
+
+/* =====================================
+   WEATHER SOURCE NOTE
+===================================== */
+
+.weather-source-note {
+  margin-top: 24px;
+  color: #64748b;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+/* =====================================
+   LOADING ANIMATION
+===================================== */
+
+.risk-spin {
+  animation: dashboardSpin 1s linear infinite;
+}
+
+@keyframes dashboardSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* =====================================
+   ERROR MESSAGE
+===================================== */
+
+.dashboard-page [role="alert"] {
+  color: #dc2626;
+  margin: 12px 0;
+  font-size: 14px;
+}
+
+/* =====================================
+   RESPONSIVE - TABLET
+===================================== */
+
+@media (max-width: 900px) {
+  .dashboard-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dashboard-header h1 {
+    font-size: 24px;
+  }
+}
+
+/* =====================================
+   RESPONSIVE - MOBILE
+===================================== */
+
+@media (max-width: 600px) {
+  .dashboard-page {
+    padding: 16px;
+  }
+
+  .dashboard-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .dashboard-header h1 {
+    font-size: 23px;
+  }
+
+  .dashboard-location {
+    width: 100%;
+  }
+
+  .dashboard-banner {
+    padding: 22px;
+  }
+
+  .dashboard-banner h2 {
+    font-size: 23px;
+  }
+
+  .dashboard-banner > svg {
+    width: 48px;
+    height: 48px;
+  }
+
+  .dashboard-search {
+    padding: 18px;
+  }
+
+  .dashboard-search form {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .dashboard-search form button {
+    width: 100%;
+  }
+
+  .dashboard-cards {
+    grid-template-columns: 1fr;
+  }
+
+  .dashboard-safety-card {
+    padding: 18px;
+    gap: 12px;
+  }
+
+  .dashboard-safety-card h3 {
+    font-size: 18px;
+  }
+
+  .risk-progress-container {
+    max-width: 100%;
+  }
+}

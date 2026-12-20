@@ -1,0 +1,261 @@
+
+{
+  "Fogguard": {
+    "annotations": {
+      "mappingType": "SimpleRest"
+    },
+    "entityTypes": {
+      "User": {
+        "shape": {
+          "type": "Record",
+          "attributes": {
+            "role": {
+              "type": "String"
+            }
+          }
+        }
+      },
+      "Sensor": {
+        "shape": {
+          "type": "Record",
+          "attributes": {
+            "name": { "type": "String" },
+            "location": { "type": "String" }
+          }
+        }
+      },
+      "Application": {
+        "shape": {
+          "type": "Record",
+          "attributes": {}
+        }
+      }
+    },
+    "actions": {
+      "createSensor": {
+        "annotations": {
+          "httpVerb": "post",
+          "httpPathTemplate": "/api/sensors"
+        },
+        "appliesTo": {
+          "principalTypes": ["User"],
+          "resourceTypes": ["Application"],
+          "context": {
+            "type": "Record",
+            "attributes": {}
+          }
+        }
+      },
+      "viewSensors": {
+        "annotations": {
+          "httpVerb": "get",
+          "httpPathTemplate": "/api/sensors"
+        },
+        "appliesTo": {
+          "principalTypes": ["User"],
+          "resourceTypes": ["Application"],
+          "context": {
+            "type": "Record",
+            "attributes": {}
+          }
+        }
+      },
+      "viewSensor": {
+        "annotations": {
+          "httpVerb": "get",
+          "httpPathTemplate": "/api/sensors/{id}"
+        },
+        "appliesTo": {
+          "principalTypes": ["User"],
+          "resourceTypes": ["Sensor"],
+          "context": {
+            "type": "Record",
+            "attributes": {}
+          }
+        }
+      },
+      "updateSensorReading": {
+        "annotations": {
+          "httpVerb": "patch",
+          "httpPathTemplate": "/api/sensors/{id}/reading"
+        },
+        "appliesTo": {
+          "principalTypes": ["User"],
+          "resourceTypes": ["Sensor"],
+          "context": {
+            "type": "Record",
+            "attributes": {}
+          }
+        }
+      },
+      "updateSensorStatus": {
+        "annotations": {
+          "httpVerb": "patch",
+          "httpPathTemplate": "/api/sensors/{id}/status"
+        },
+        "appliesTo": {
+          "principalTypes": ["User"],
+          "resourceTypes": ["Sensor"],
+          "context": {
+            "type": "Record",
+            "attributes": {}
+          }
+        }
+      },
+      "updateSensor": {
+        "annotations": {
+          "httpVerb": "patch",
+          "httpPathTemplate": "/api/sensors/{id}"
+        },
+        "appliesTo": {
+          "principalTypes": ["User"],
+          "resourceTypes": ["Sensor"],
+          "context": {
+            "type": "Record",
+            "attributes": {}
+          }
+        }
+      },
+      "deleteSensor": {
+        "annotations": {
+          "httpVerb": "delete",
+          "httpPathTemplate": "/api/sensors/{id}"
+        },
+        "appliesTo": {
+          "principalTypes": ["User"],
+          "resourceTypes": ["Sensor"],
+          "context": {
+            "type": "Record",
+            "attributes": {}
+          }
+        }
+      },
+      "viewWeather": {
+        "annotations": {
+          "httpVerb": "get",
+          "httpPathTemplate": "/api/weather"
+        },
+        "appliesTo": {
+          "principalTypes": ["User"],
+          "resourceTypes": ["Application"],
+          "context": {
+            "type": "Record",
+            "attributes": {}
+          }
+        }
+      },
+      "viewRisk": {
+        "annotations": {
+          "httpVerb": "post",
+          "httpPathTemplate": "/api/risk"
+        },
+        "appliesTo": {
+          "principalTypes": ["User"],
+          "resourceTypes": ["Application"],
+          "context": {
+            "type": "Record",
+            "attributes": {}
+          }
+        }
+      },
+      "createAlert": {
+        "annotations": {
+          "httpVerb": "post",
+          "httpPathTemplate": "/api/alerts"
+        },
+        "appliesTo": {
+          "principalTypes": ["User"],
+          "resourceTypes": ["Application"],
+          "context": {
+            "type": "Record",
+            "attributes": {}
+          }
+        }
+      },
+      "viewAlerts": {
+        "annotations": {
+          "httpVerb": "get",
+          "httpPathTemplate": "/api/alerts"
+        },
+        "appliesTo": {
+          "principalTypes": ["User"],
+          "resourceTypes": ["Application"],
+          "context": {
+            "type": "Record",
+            "attributes": {}
+          }
+        }
+      },
+      "markAllAlertsRead": {
+        "annotations": {
+          "httpVerb": "patch",
+          "httpPathTemplate": "/api/alerts/read-all"
+        },
+        "appliesTo": {
+          "principalTypes": ["User"],
+          "resourceTypes": ["Application"],
+          "context": {
+            "type": "Record",
+            "attributes": {}
+          }
+        }
+      },
+      "markAlertRead": {
+        "annotations": {
+          "httpVerb": "patch",
+          "httpPathTemplate": "/api/alerts/{id}/read"
+        },
+        "appliesTo": {
+          "principalTypes": ["User"],
+          "resourceTypes": ["Application"],
+          "context": {
+            "type": "Record",
+            "attributes": {}
+          }
+        }
+      },
+      "checkRouteSafety": {
+        "annotations": {
+          "httpVerb": "post",
+          "httpPathTemplate": "/api/routes/check"
+        },
+        "appliesTo": {
+          "principalTypes": ["User"],
+          "resourceTypes": ["Application"],
+          "context": {
+            "type": "Record",
+            "attributes": {}
+          }
+        }
+      },
+      "viewDistricts": {
+        "annotations": {
+          "httpVerb": "get",
+          "httpPathTemplate": "/api/locations/districts"
+        },
+        "appliesTo": {
+          "principalTypes": ["User"],
+          "resourceTypes": ["Application"],
+          "context": {
+            "type": "Record",
+            "attributes": {}
+          }
+        }
+      },
+      "searchLocations": {
+        "annotations": {
+          "httpVerb": "get",
+          "httpPathTemplate": "/api/locations/search"
+        },
+        "appliesTo": {
+          "principalTypes": ["User"],
+          "resourceTypes": ["Application"],
+          "context": {
+            "type": "Record",
+            "attributes": {}
+          }
+        }
+      }
+    }
+  }
+}
